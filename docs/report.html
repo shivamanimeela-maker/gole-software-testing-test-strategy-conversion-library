@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Test Strategy — @gole-number-system/gole-core v1.0.0</title>
+  <style>
+    @page { size: A4; margin: 14mm 12mm; }
+    body { font-family: "Segoe UI", Arial, sans-serif; color: #1e293b; font-size: 9pt; line-height: 1.4; margin: 0; }
+    h1 { font-size: 17pt; color: #0f172a; margin: 0 0 4px; }
+    h2 { font-size: 11.8pt; color: #0f172a; margin: 14px 0 5px; padding-bottom: 3px; border-bottom: 1.5px solid #cbd5e1; }
+    h3 { font-size: 10pt; color: #1e3a8a; margin: 10px 0 4px; }
+    p, li { margin: 3px 0; }
+    .meta { font-size: 8.4pt; color: #475569; margin-bottom: 10px; }
+    table { width: 100%; border-collapse: collapse; margin: 6px 0; font-size: 7.7pt; }
+    th, td { border: 1px solid #cbd5e1; padding: 3.5px 5px; text-align: left; vertical-align: top; }
+    th { background: #f1f5f9; color: #0f172a; font-weight: 700; }
+    .pass { display: inline-block; padding: 1px 5px; border-radius: 3px; background: #dcfce7; color: #166534; font-weight: 700; font-size: 7pt; }
+    .box { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #1e3a8a; padding: 7px 10px; margin: 8px 0; border-radius: 4px; }
+    code { background: #f1f5f9; padding: 0.5px 2.5px; border-radius: 2px; font-size: 7.8pt; }
+    .page-break { page-break-before: always; }
+  </style>
+</head>
+<body>
+  <h1>Test Strategy — Gole Core Conversion Library</h1>
+  <div class="meta">
+    <strong>Track:</strong> Software Testing (Manual + Automation) — eSetu Solutions Pvt. Ltd. Round 2 Assignment (Q2 of 3)<br/>
+    <strong>Candidate:</strong> Shivamani Meela | <strong>Date:</strong> 19 December 2026 | <strong>Repo:</strong> <code>gole-software-testing-test-strategy-conversion-library</code><br/>
+    <strong>Package Tested:</strong> <code>@gole-number-system/gole-core@1.0.0</code> (MIT) | <strong>Fonts:</strong> <code>@esetu-solutions/gole-number-system-fonts@1.0.2</code> (Community Licence v1.0)
+  </div>
+
+  <h2>1. Scope &amp; Objectives</h2>
+  <p>This strategy defines verification for <code>@gole-number-system/gole-core@1.0.0</code>, the base-100 numeral preparation and conversion engine powering Gole web UIs. Each Gole symbol represents two decimal digits (<code>00</code>–<code>99</code>): whole parts pad left with <code>0</code>; fractional parts pad right with <code>0</code>.</p>
+  <ul>
+    <li><strong>In Scope:</strong> <code>toGole()</code>, <code>toGolePUA()</code>, <code>golePairs()</code>, <code>goleCount()</code>, <code>fromGole()</code>, <code>fromGolePUA()</code>, <code>goleLabel()</code>, <code>goleHTML()</code>, <code>goleCurrency()</code>, <code>goleSymbol()</code>, <code>goleDate()</code> / <code>goleDateLabel()</code>, <code>parseDecimal()</code>, <code>padInteger()</code>, and options (<code>minPairs</code>, <code>decimals</code>, <code>decimalSeparator</code>, <code>grouping</code>, <code>build</code>).</li>
+    <li><strong>Out of Scope:</strong> Glyph outline aesthetics and browser OpenType shaping (covered separately in Q1 visual regression), and Dart <code>gole_core</code> runtime execution (not installed in this Windows test environment; noted as a CI expansion target).</li>
+  </ul>
+
+  <h2>2. Test Levels, Approach &amp; Environments</h2>
+  <table>
+    <tr><th style="width:20%;">Level / Type</th><th style="width:45%;">Approach &amp; Tooling</th><th>Target / Coverage</th></tr>
+    <tr><td><strong>Unit &amp; Boundary</strong></td><td>Jest (<code>^29.7.0</code>) testing deterministic equivalence partitions &amp; boundary values.</td><td><code>0</code>, <code>7</code>, <code>99</code>, <code>100</code>, <code>101</code>, <code>9999</code>, odd/even lengths, <code>minPairs</code>, rounding.</td></tr>
+    <tr><td><strong>Negative &amp; Error</strong></td><td>Verify actual permissive passthrough vs strict validation expectations.</td><td><code>""</code>, spaces, <code>NaN</code>, <code>Infinity</code>, invalid strings, Arabic-Indic/full-width/Devanagari lookalikes.</td></tr>
+    <tr><td><strong>Precision &amp; Round-Trip</strong></td><td>String identifiers vs JS <code>Number</code> conversion; <code>BigInt</code>; PUA codepoints.</td><td><code>U+E441..U+E4A4</code>, 50-digit IDs, IEEE-754 loss &gt;15 digits in <code>fromGole()</code>.</td></tr>
+    <tr><td><strong>Property-Based</strong></td><td><code>fast-check@3.23.2</code> (200 generated runs per property, configurable via <code>FC_NUM_RUNS</code>).</td><td><code>fromGole(toGole/PUA(n)) === n</code>; lossless 1–60 digit PUA ID round-trip &amp; <code>ceil(len/2)</code> length invariant.</td></tr>
+    <tr><td><strong>Environment</strong></td><td><strong>Executed (Measured):</strong> Node.js <code>v26.14.0</code>, npm <code>11.21.3</code>, Windows 11.<br/><strong>Planned CI:</strong> Node 20/22 LTS on Linux + Dart SDK for <code>pub.dev/packages/gole_core</code> parity.</td><td>Automated headless execution, JSON report at <code>docs/jest_results.json</code>.</td></tr>
+  </table>
+
+  <h2>3. Entry &amp; Exit Criteria</h2>
+  <table>
+    <tr><th>Entry Criteria</th><th>Exit Criteria</th></tr>
+    <tr>
+      <td>
+        • Official <code>@gole-number-system/gole-core@1.0.0</code> installed cleanly.<br/>
+        • Public API signatures verified against <code>dist/index.d.ts</code>.<br/>
+        • Baseline test-case CSV (<code>docs/Gole_Core_Test_Cases.csv</code>) authored.
+      </td>
+      <td>
+        • <strong>100% pass rate</strong> on automated Jest + <code>fast-check</code> suite (achieved: <strong>36/36 passed in 3.175 s</strong>).<br/>
+        • Zero undocumented precision-loss or invalid-input behaviours.<br/>
+        • All known limits &amp; assumptions explicitly recorded.
+      </td>
+    </tr>
+  </table>
+
+  <div class="box">
+    <h3>Key Measured Findings on <code>@gole-number-system/gole-core@1.0.0</code> (18 Dec 2026)</h3>
+    <ul>
+      <li><strong>IEEE-754 Precision Loss in <code>fromGole()</code> (&gt;15 digits):</strong> <code>fromGole("12345678901234567890")</code> returns <code>12345678901234567000</code> (last 3 digits lost). <em>Mitigation:</em> Always keep IDs as strings and round-trip via <code>golePairs()</code> and <code>fromGolePUA(toGolePUA(id))</code>.</li>
+      <li><strong>Permissive Invalid-Input Behaviour:</strong> Unlike a strict parser, <code>gole-core@1.0.0</code> does not throw on empty/invalid inputs—<code>toGole("") → ""</code>, <code>toGole(NaN) → "NaN"</code>, <code>toGole(Infinity) → "Infinity"</code>, and Unicode lookalikes (<code>"١٢٣"</code>, <code>"１２３"</code>, <code>"१२३"</code>) pass through unchanged. Apps requiring strict validation should wrap <code>gole-core</code> (demonstrated in Q3).</li>
+      <li><strong>Space Grouping Collapse:</strong> <code>toGole("  12 34  ")</code> returns <code>"  1234  "</code>, consistent with <code>parseDecimal()</code> stripping spaces between 2- or 3-digit groups.</li>
+    </ul>
+  </div>
+
+  <div class="page-break"></div>
+
+  <h2>4. Test Case Matrix (36 Executed Cases — Also Exported as <code>docs/Gole_Core_Test_Cases.csv</code>)</h2>
+  <table>
+    <tr><th>ID</th><th>Title</th><th>Function(s)</th><th>Type</th><th>Input</th><th>Expected / Measured Output</th><th>Status</th></tr>
+    <tr><td>TC-01</td><td>Zero integer</td><td><code>toGole / golePairs / goleCount</code></td><td>Boundary</td><td><code>0</code></td><td><code>"00"</code> / <code>["00"]</code> / <code>1</code></td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>TC-02</td><td>Zero string</td><td><code>toGole / fromGole</code></td><td>Boundary</td><td><code>"0"</code></td><td><code>"00"</code> / <code>0</code></td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>TC-03</td><td>Single digit odd</td><td><code>toGole / golePairs</code></td><td>Boundary</td><td><code>7</code></td><td><code>"07"</code> / <code>["07"]</code></td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>TC-04</td><td>Upper 1-pair</td><td><code>toGole / goleCount</code></td><td>Boundary</td><td><code>99</code></td><td><code>"99"</code> / <code>1</code></td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>TC-05</td><td>Lower 2-pair</td><td><code>toGole / golePairs</code></td><td>Boundary</td><td><code>100</code></td><td><code>"0100"</code> / <code>["01","00"]</code></td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>TC-06</td><td>2-pair + 1</td><td><code>toGole / golePairs</code></td><td>Boundary</td><td><code>101</code></td><td><code>"0101"</code> / <code>["01","01"]</code></td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>TC-07</td><td>Upper 2-pair</td><td><code>toGole / goleCount</code></td><td>Boundary</td><td><code>9999</code></td><td><code>"9999"</code> / <code>2</code></td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>TC-08</td><td>Odd length 3</td><td><code>toGole / golePairs</code></td><td>Boundary</td><td><code>123</code></td><td><code>"0123"</code> / <code>["01","23"]</code></td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>TC-09</td><td>Even length 6</td><td><code>toGole / goleCount</code></td><td>Functional</td><td><code>123456</code></td><td><code>"123456"</code> / <code>3</code></td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>TC-10</td><td><code>minPairs: 2</code></td><td><code>toGole</code></td><td>Functional</td><td><code>7</code> (minPairs:2)</td><td><code>"0007"</code> / <code>["00","07"]</code></td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>TC-11</td><td>Leading zeros ID</td><td><code>toGole / golePairs</code></td><td>Identifier</td><td><code>"0007","00123"</code></td><td><code>"0007","000123"</code></td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>TC-12</td><td><code>minPairs</code> &lt; width</td><td><code>toGole</code></td><td>Boundary</td><td><code>123456</code> (minPairs:2)</td><td><code>"123456"</code> (no truncation)</td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>TC-13</td><td>PUA range span</td><td><code>GOLE_PUA_BASE/END</code></td><td>Functional</td><td>constants</td><td><code>0xE441..0xE4A4</code> (100 symbols)</td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>TC-14</td><td>PUA encoding</td><td><code>toGolePUA</code></td><td>Functional</td><td><code>123</code></td><td><code>[U+E442, U+E458]</code></td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>TC-15</td><td>PUA ID round-trip</td><td><code>fromGolePUA(toGolePUA)</code></td><td>Round-trip</td><td>24-digit leading-0 ID</td><td>Exact 24-digit string</td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>TC-16</td><td>Decode both builds</td><td><code>fromGole</code></td><td>Round-trip</td><td><code>"0123"</code>, PUA(<code>12.5</code>)</td><td><code>123</code>, <code>12.5</code></td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>TC-17</td><td>50-digit ID string</td><td><code>golePairs / fromGolePUA</code></td><td>Boundary</td><td>50-digit string</td><td>25 pairs; lossless round-trip</td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>TC-18</td><td>20-digit Number loss</td><td><code>fromGole</code></td><td>Negative/Limit</td><td><code>"12345678901234567890"</code></td><td><code>12345678901234567000</code></td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>TC-19</td><td>BigInt support</td><td><code>toGole / goleCount</code></td><td>Boundary</td><td><code>1863486135148634156n</code></td><td><code>"01863486135148634156"</code> / <code>10</code></td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>TC-20</td><td>Negative integer</td><td><code>toGole / fromGole</code></td><td>Negative</td><td><code>-123</code></td><td><code>"-0123"</code> / <code>-123</code></td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>TC-21</td><td>Odd fraction &amp; unit</td><td><code>toGole</code></td><td>Functional</td><td><code>12.5, -4.5, "-4.5 kg"</code></td><td><code>"12.50","-04.50","-04.50 kg"</code></td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>TC-22</td><td>Fixed decimals round</td><td><code>toGole({decimals:2})</code></td><td>Boundary</td><td><code>12747.2, "1.005"</code></td><td><code>"012747.20", "01.01"</code></td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>TC-23</td><td>Mixed text &amp; dates</td><td><code>toGole</code></td><td>Functional</td><td><code>"Due 20/11/2026 at 9:05"</code></td><td><code>"Due 20/11/2026 at 09:05"</code></td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>TC-24</td><td>Grouping option</td><td><code>toGole({grouping:","})</code></td><td>Functional</td><td><code>"Total 1,234.5 kg"</code></td><td><code>"Total 1234.50 kg"</code></td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>TC-25</td><td>Screen-reader label</td><td><code>goleLabel</code></td><td>A11y</td><td><code>123, 12747.2 (dec:2)</code></td><td><code>"123", "12747.20"</code></td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>TC-26</td><td>HTML wrapper</td><td><code>goleHTML</code></td><td>A11y</td><td><code>1234.5</code></td><td><code>role="img" aria-label="1234.5"</code></td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>TC-27</td><td>INR currency</td><td><code>goleCurrency</code></td><td>Functional</td><td><code>1234.5, "INR", en-IN</code></td><td><code>"₹1234.50"</code></td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>TC-28</td><td><code>goleSymbol</code> bounds</td><td><code>goleSymbol</code></td><td>Boundary</td><td><code>0, 99, (0,"pua")</code></td><td><code>"00", "99", U+E441</code></td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>TC-29</td><td>Empty string</td><td><code>toGole / golePairs</code></td><td>Negative</td><td><code>""</code></td><td><code>""</code> / <code>[]</code> (no throw)</td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>TC-30</td><td>Internal space</td><td><code>toGole</code></td><td>Negative</td><td><code>"  12 34  "</code></td><td><code>"  1234  "</code></td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>TC-31</td><td><code>NaN</code> / <code>Infinity</code></td><td><code>toGole / parseDecimal</code></td><td>Negative</td><td><code>NaN, Infinity</code></td><td><code>"NaN", "Infinity", null</code></td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>TC-32</td><td>Invalid <code>fromGole</code></td><td><code>fromGole</code></td><td>Negative</td><td><code>"not-a-number", ""</code></td><td><code>NaN, NaN</code></td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>TC-33</td><td>Unicode lookalikes</td><td><code>toGole</code></td><td>Negative</td><td><code>"١٢٣","１２３","१२३"</code></td><td>Unchanged passthrough</td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>TC-34</td><td>Invalid date label</td><td><code>goleDate / goleDateLabel</code></td><td>Negative</td><td><code>"2026-11-20","not-a-date"</code></td><td><code>"20/11/2026", ""</code></td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>TC-35</td><td>Int round-trip prop</td><td><code>fromGole(toGole/PUA)</code></td><td>Property</td><td>200 random ints [0..1e12]</td><td>=== original <code>n</code></td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>TC-36</td><td>ID PUA lossless prop</td><td><code>fromGolePUA(toGolePUA)</code></td><td>Property</td><td>200 random 1..60 digit strs</td><td>=== <code>padInteger(id)</code></td><td><span class="pass">PASS</span></td></tr>
+  </table>
+
+  <h2>5. Sources, Licences &amp; Assumptions</h2>
+  <ul>
+    <li><strong>Execution Summary (Measured):</strong> <code>Test Suites: 1 passed, 1 total | Tests: 36 passed, 36 total | Time: 3.175 s</code> (raw log in <code>docs/jest_results.json</code>).</li>
+    <li><strong>Assumptions &amp; Gaps:</strong> Official docs do not prescribe throwing exceptions for invalid inputs in <code>toGole()</code>; observed permissive behaviour is documented in TC-29 to TC-33. Dart <code>gole_core</code> was not run locally (no Dart SDK installed).</li>
+    <li><strong>Sources Cited:</strong> <code>https://www.esetu.in/gole-number-system/technology-integration</code>, <code>https://github.com/esetu-solutions/gole-number-system-fonts</code>, <code>https://www.esetu.in/gole-number-system/licence</code>, and installed <code>@gole-number-system/gole-core@1.0.0</code> README &amp; TypeScript definitions.</li>
+    <li><strong>Attribution:</strong> <code>Gole Number System™ by eSetu Solutions Pvt. Ltd. – https://esetu.in</code></li>
+  </ul>
+</body>
+</html>
